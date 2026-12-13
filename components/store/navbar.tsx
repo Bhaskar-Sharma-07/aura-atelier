@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import { useStore, type Filter } from './store-provider'
@@ -18,7 +19,12 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setPortalRoot(document.body)
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -186,52 +192,47 @@ export function Navbar() {
       </AnimatePresence>
     </header>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            <motion.div
-              aria-hidden
-              className="fixed inset-0 z-50 bg-foreground/30 lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMenuOpen(false)}
-            />
-            <motion.aside
-              aria-label="Mobile navigation"
-              className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col overflow-y-auto bg-background p-6 shadow-xl lg:hidden"
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.45 }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-serif text-2xl tracking-[0.28em]">AURA</span>
-                <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="p-2">
-                  <X className="size-5" />
-                </button>
-              </div>
-              <ul className="mt-10 flex flex-col gap-6">
-                {LINKS.map((link, i) => (
-                  <motion.li
-                    key={link.label}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 + i * 0.05 }}
-                  >
-                    <a href={link.href} onClick={() => handleLink(link.filter)} className="font-serif text-3xl">
-                      {link.label}
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-              <p className="mt-auto text-xs leading-relaxed text-muted-foreground">
-                Kanth Road, Civil Lines, Moradabad, UP
-              </p>
-            </motion.aside>
-          </>
+      {portalRoot &&
+        createPortal(
+          menuOpen && (
+            <>
+              <div
+                aria-hidden
+                className="fixed inset-0 z-50 bg-foreground/30 lg:hidden"
+                onClick={() => setMenuOpen(false)}
+              />
+              <aside
+                aria-label="Mobile navigation"
+                className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col overflow-y-auto bg-background p-6 shadow-xl lg:hidden"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-serif text-2xl tracking-[0.28em]">AURA</span>
+                  <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="p-2">
+                    <X className="size-5" />
+                  </button>
+                </div>
+                <ul className="mt-10 flex flex-col gap-6">
+                  {LINKS.map((link, i) => (
+                    <motion.li
+                      key={link.label}
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.1 + i * 0.05 }}
+                    >
+                      <a href={link.href} onClick={() => handleLink(link.filter)} className="font-serif text-3xl">
+                        {link.label}
+                      </a>
+                    </motion.li>
+                  ))}
+                </ul>
+                <p className="mt-auto text-xs leading-relaxed text-muted-foreground">
+                  Kanth Road, Civil Lines, Moradabad, UP
+                </p>
+              </aside>
+            </>
+          ),
+          portalRoot,
         )}
-      </AnimatePresence>
     </>
   )
 }
