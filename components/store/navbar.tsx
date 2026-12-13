@@ -31,12 +31,27 @@ export function Navbar() {
     if (searchOpen) searchRef.current?.focus()
   }, [searchOpen])
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
+
   const handleLink = (filter?: Filter) => {
     if (filter) setFilter(filter)
     setMenuOpen(false)
   }
 
   return (
+    <>
     <header
       className={`sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md transition-colors duration-500 ${
         scrolled ? 'border-border' : 'border-transparent'
@@ -169,11 +184,13 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+    </header>
 
       <AnimatePresence>
         {menuOpen && (
           <>
             <motion.div
+              aria-hidden
               className="fixed inset-0 z-50 bg-foreground/30 lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -182,7 +199,7 @@ export function Navbar() {
             />
             <motion.aside
               aria-label="Mobile navigation"
-              className="fixed inset-y-0 left-0 z-50 flex w-[82%] max-w-sm flex-col bg-background p-6 lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[82%] max-w-sm flex-col overflow-y-auto bg-background p-6 shadow-xl lg:hidden"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
@@ -215,6 +232,6 @@ export function Navbar() {
           </>
         )}
       </AnimatePresence>
-    </header>
+    </>
   )
 }
